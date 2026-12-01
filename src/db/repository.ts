@@ -44,6 +44,7 @@ export async function getPublicCatalog() {
     const storefrontProducts = [
       allProducts.find((p) => /footwear|shoe/i.test(p.category)),
       allProducts.find((p) => /cycle/i.test(p.category)),
+      allProducts.find((p) => /bag/i.test(p.category)),
     ].filter((product): product is (typeof allProducts)[number] => Boolean(product));
 
     const enrichedProducts = storefrontProducts.map((p) => ({
@@ -518,7 +519,7 @@ export async function placeWholesaleOrder(
   uid: string,
   email: string,
   input: {
-    buyerRole: 'dealer' | 'retailer';
+    buyerRole: 'dealer' | 'retailer' | 'school' | 'college';
     buyerBusinessName: string;
     buyerGstin: string;
     billingType: 'GST' | 'NON_GST';
@@ -536,7 +537,7 @@ export async function placeWholesaleOrder(
 ) {
   try {
     const user = await getOrCreateUser(uid, email);
-    if (user.approvalStatus !== 'approved' || !['dealer', 'retailer'].includes(user.role)) {
+    if (user.approvalStatus !== 'approved' || !['dealer', 'retailer', 'school', 'college'].includes(user.role)) {
       throw new Error('Your partner account must be approved before placing orders.');
     }
     const settingsList = await db.select().from(platformSettings).limit(1);
@@ -653,7 +654,7 @@ export async function placeWholesaleOrder(
         orderNumber,
         invoiceNumber,
         userId: user.id,
-        buyerRole: user.role as 'dealer' | 'retailer',
+        buyerRole: user.role as 'dealer' | 'retailer' | 'school' | 'college',
         buyerBusinessName: input.buyerBusinessName || user.businessName || 'Approved Partner',
         buyerGstin: input.billingType === 'GST' ? input.buyerGstin || user.gstin : '',
         billingType: input.billingType,
@@ -681,7 +682,7 @@ export async function placeWholesaleOrder(
 
     for (const line of preparedLines) {
       await tx.insert(orderItems).values({
-        orderId: createdOrder.id,
+        orderId: created.id,
         productId: line.productId,
         variantId: line.variantId,
         productName: line.productName,
@@ -751,7 +752,7 @@ export async function placeWholesaleOrder(
 
 export async function applyForStoreCard(uid: string, email: string, deliveryAddress: string) {
   const user = await getOrCreateUser(uid, email);
-  if (user.approvalStatus !== 'approved' || !['dealer', 'retailer'].includes(user.role)) {
+  if (user.approvalStatus !== 'approved' || !['dealer', 'retailer', 'school', 'college'].includes(user.role)) {
     throw new Error('Your partner account must be approved before applying for a B-Mart Card.');
   }
   const [existing] = await db.select().from(storeCards).where(eq(storeCards.userId, user.id)).limit(1);

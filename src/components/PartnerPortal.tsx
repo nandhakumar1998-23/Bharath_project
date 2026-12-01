@@ -30,7 +30,7 @@ import { LANGUAGES, formatINR, t } from '../lib/i18n.ts';
 import { BMartLogoMark, ProductArtwork } from './ProductArtwork.tsx';
 
 interface PartnerPortalProps {
-  portalRole: 'dealer' | 'retailer';
+  portalRole: 'dealer' | 'retailer' | 'school' | 'college';
   currentUser: UserProfile;
   settings: PlatformSettings;
   products: Product[];
@@ -610,7 +610,7 @@ export function PartnerPortal({
             {/* Interactive Category Filter Segmented Control */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
-                {['All', 'Footwear', 'Cycles', 'Accessories', 'Spare Parts'].map((cat) => (
+                {['All', 'Footwear', 'Cycles', 'Accessories', 'Spare Parts', 'Bags'].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setCategoryFilter(cat)}

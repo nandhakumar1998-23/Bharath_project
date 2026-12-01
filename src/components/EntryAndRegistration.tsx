@@ -28,7 +28,8 @@ export function EntryAndRegistration({
   onSubmitPublicRegistration,
 }: EntryAndRegistrationProps) {
   const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
-  const [activeTab, setActiveTab] = useState<'home' | 'dealer_login' | 'retailer_login' | 'register'>(() => isAdminRoute ? 'dealer_login' : 'home');
+  const [activeTab, setActiveTab] = useState<'home' | 'dealer_login' | 'retailer_login' | 'school_login' | 'college_login' | 'register'>(() => isAdminRoute ? 'dealer_login' : 'home');
+  const [portalMenuOpen, setPortalMenuOpen] = useState(false);
 
   // 4-Step Registration Form (Screen 11)
   const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
@@ -98,26 +99,41 @@ export function EntryAndRegistration({
             >
               Wholesale Catalogue
             </button>
-            <button
-              onClick={() => {
-                setActiveTab('dealer_login');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'dealer_login' ? 'text-emerald-900 font-semibold underline underline-offset-8' : ''
-              }`}
-            >
-              Dealer Login
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('retailer_login');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'retailer_login' ? 'text-emerald-900 font-semibold underline underline-offset-8' : ''
-              }`}
-            >
-              Retailer Login
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setPortalMenuOpen((open) => !open)}
+                className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  ['dealer_login', 'retailer_login', 'school_login', 'college_login'].includes(activeTab)
+                    ? 'text-emerald-900 font-semibold underline underline-offset-8'
+                    : ''
+                }`}
+              >
+                Partner Login ▾
+              </button>
+              {portalMenuOpen && (
+                <div className="absolute left-0 top-full mt-2 w-44 rounded-xl border border-slate-200 bg-white shadow-lg z-40 py-1">
+                  {[
+                    { tab: 'dealer_login', label: 'Dealer Login' },
+                    { tab: 'retailer_login', label: 'Retailer Login' },
+                    { tab: 'school_login', label: 'School Login' },
+                    { tab: 'college_login', label: 'College Login' },
+                  ].map((option) => (
+                    <button
+                      key={option.tab}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(option.tab as any);
+                        setPortalMenuOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <button
               onClick={() => {
                 setSubmittedCode(null);
@@ -155,22 +171,26 @@ export function EntryAndRegistration({
         )}
 
         {/* Screens 3 & 4: Dealer Login & Retailer Login */}
-        {(activeTab === 'dealer_login' || activeTab === 'retailer_login') && (
+        {(activeTab === 'dealer_login' || activeTab === 'retailer_login' || activeTab === 'school_login' || activeTab === 'college_login') && (
           <section className="max-w-xl mx-auto px-6 py-12">
             <div className="bg-white border border-slate-200 rounded-2xl p-8 space-y-6">
               <div className="space-y-2">
                 <p className="text-xs font-medium text-slate-500">
-                  B-Mart Verified Partner Access · {activeTab === 'dealer_login' ? 'Wholesale Distributor' : 'Retail Store'}
+                  B-Mart Verified Partner Access · {activeTab === 'dealer_login' ? 'Wholesale Distributor' : activeTab === 'retailer_login' ? 'Retail Store' : activeTab === 'school_login' ? 'School' : 'College'}
                 </p>
                 <h1 className="font-display font-bold text-2xl text-slate-900">
-                  {isAdminRoute ? 'Super Admin Login' : activeTab === 'dealer_login' ? 'Dealer Login' : 'Retailer Login'}
+                  {isAdminRoute ? 'Super Admin Login' : activeTab === 'dealer_login' ? 'Dealer Login' : activeTab === 'retailer_login' ? 'Retailer Login' : activeTab === 'school_login' ? 'School Login' : 'College Login'}
                 </h1>
                 <p className="text-xs text-slate-600">
                   {isAdminRoute
                     ? 'Sign in with your configured superuser email and password to manage B-Mart.'
                     : activeTab === 'dealer_login'
                     ? 'Sign in to browse wholesale cartons, check Coimbatore warehouse stock, and place bulk orders.'
-                    : 'Sign in to order footwear sizes and cycle variants at direct B-Mart wholesale prices.'}
+                    : activeTab === 'retailer_login'
+                    ? 'Sign in to order footwear sizes and cycle variants at direct B-Mart wholesale prices.'
+                    : activeTab === 'school_login'
+                    ? 'Sign in to order bags and supplies for your school at B-Mart wholesale prices.'
+                    : 'Sign in to order bags and supplies for your college at B-Mart wholesale prices.'}
                 </p>
               </div>
 
@@ -183,7 +203,7 @@ export function EntryAndRegistration({
               <form className="space-y-4" onSubmit={async (event) => {
                 event.preventDefault();
                 setLoginSubmitting(true);
-                try { await onSelectPortalLogin(isAdminRoute ? 'admin' : activeTab === 'dealer_login' ? 'dealer' : 'retailer', loginEmail, loginPassword); }
+                try { await onSelectPortalLogin(isAdminRoute ? 'admin' : activeTab === 'dealer_login' ? 'dealer' : activeTab === 'retailer_login' ? 'retailer' : activeTab === 'school_login' ? 'school' : 'college', loginEmail, loginPassword); }
                 catch { /* authError is displayed above */ }
                 finally { setLoginSubmitting(false); }
               }}>
@@ -345,6 +365,7 @@ export function EntryAndRegistration({
                             <option value="Footwear & Cycles">Footwear &amp; Cycles</option>
                             <option value="Footwear">Footwear Only</option>
                             <option value="Cycles">Cycles &amp; Spares Only</option>
+                            <option value="Bags">Bags Only</option>
                           </select>
                         </div>
                         <div>

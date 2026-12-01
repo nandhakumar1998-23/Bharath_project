@@ -337,7 +337,7 @@ function BMartWorkspace() {
         />
       ) : (
         <PartnerPortal
-          portalRole={activePortal === 'retailer' ? 'retailer' : 'dealer'}
+          portalRole={activePortal as any}
           currentUser={workspace.currentUser}
           settings={workspace.settings}
           products={workspace.products}

@@ -23,14 +23,21 @@ const sampleProducts: Product[] = [
     wholesalePrice: 6490, mrp: 8990, minOrderQty: 2, unit: 'Pcs', visualType: 'cycle_mtb', primaryColor: '#ee8055',
     tag: 'Trade favourite', specsJson: '{}', isActive: true, variants: [],
   },
+  {
+    id: -3, sku: 'BWM-BAG-001', name: 'Campus Daypack', subtitle: 'Durable school/college backpack with multiple compartments.',
+    category: 'Bags', subCategory: 'Backpacks', brand: 'B-Mart', hsnCode: '420292', gstRate: 12,
+    wholesalePrice: 499, mrp: 899, minOrderQty: 10, unit: 'Pcs', visualType: 'bag_daypack', primaryColor: '#1d4ed8',
+    tag: 'New Arrival', specsJson: '{}', isActive: true, variants: [],
+  },
 ];
 
 export function StorefrontHome({ products, settings, onLogin, onRegister }: StorefrontHomeProps) {
   const byCategory = [
     products.find((item) => /footwear|shoe/i.test(item.category)),
     products.find((item) => /cycle/i.test(item.category)),
+    products.find((item) => /bag/i.test(item.category)),
   ].filter((item): item is Product => Boolean(item));
-  const featured = byCategory.length === 2 ? byCategory : sampleProducts;
+  const featured = byCategory.length >= 2 ? byCategory : sampleProducts;
 
   return (
     <div className="bg-[#f7f6f0] text-[#18251b]">
@@ -102,13 +109,13 @@ export function StorefrontHome({ products, settings, onLogin, onRegister }: Stor
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[#829064]">The B-Mart edit</p>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Two trade favourites</h2>
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Trade favourites</h2>
             <p className="mt-2 text-sm text-[#747c70]">A considered range. Ready for your shelves.</p>
           </div>
           <button onClick={onLogin} className="inline-flex items-center gap-2 text-sm font-semibold text-[#48583b] hover:text-[#758a4e]">View wholesale catalogue <ChevronRight className="h-4 w-4" /></button>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-3">
           {featured.map((product, index) => {
             const stock = product.variants.reduce((sum, variant) => sum + variant.currentStock, 0);
             return (

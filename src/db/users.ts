@@ -7,7 +7,7 @@ import { hashPassword } from './auth.ts';
 export async function createManagedUser(input: any) {
   const email = String(input.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
-  if (!['dealer', 'retailer'].includes(input.role)) throw new Error('Choose dealer or retailer.');
+  if (!['dealer', 'retailer', 'school', 'college'].includes(input.role)) throw new Error('Choose dealer, retailer, school, or college.');
   if (String(input.password || '').length < 8) throw new Error('Temporary password must be at least 8 characters.');
   const [created] = await db.insert(users).values({
     uid: randomUUID(), email, passwordHash: hashPassword(input.password),
@@ -25,7 +25,7 @@ export async function updateManagedUser(id: number, input: any) {
     if (input[key] !== undefined) updates[key] = String(input[key]).trim();
   }
   if (input.role !== undefined) {
-    if (!['dealer', 'retailer'].includes(input.role)) throw new Error('Choose dealer or retailer.');
+    if (!['dealer', 'retailer', 'school', 'college'].includes(input.role)) throw new Error('Choose dealer, retailer, school, or college.');
     updates.role = input.role;
   }
   if (input.approvalStatus !== undefined) {

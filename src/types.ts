@@ -1,6 +1,6 @@
 export type LanguageCode = 'en' | 'ta' | 'hi' | 'te' | 'kn' | 'ml';
 
-export type PortalRole = 'admin' | 'dealer' | 'retailer';
+export type PortalRole = 'admin' | 'dealer' | 'retailer' | 'school' | 'college';
 
 export interface UserProfile {
   id: number;
@@ -59,7 +59,7 @@ export interface Product {
   sku: string;
   name: string;
   subtitle: string;
-  category: 'Footwear' | 'Cycles' | 'Accessories' | 'Spare Parts' | string;
+  category: 'Footwear' | 'Cycles' | 'Accessories' | 'Spare Parts' | 'Bags' | 'Bag' | string;
   subCategory: string;
   brand: string;
   hsnCode: string;

@@ -16,7 +16,7 @@ export const users = pgTable('users', {
   email: text('email').notNull(),
   passwordHash: text('password_hash').notNull().default(''),
   name: text('name').notNull().default('Business Partner'),
-  role: text('role').notNull().default('dealer'), // 'admin' | 'dealer' | 'retailer'
+  role: text('role').notNull().default('dealer'), // 'admin' | 'dealer' | 'retailer' | 'school' | 'college'
   approvalStatus: text('approval_status').notNull().default('approved'), // 'pending' | 'approved' | 'rejected'
   isActive: boolean('is_active').notNull().default(true),
   mobile: text('mobile').notNull().default(''),
@@ -46,7 +46,7 @@ export const registrationRequests = pgTable('registration_requests', {
   id: serial('id').primaryKey(),
   applicationCode: text('application_code').notNull().unique(),
   userUid: text('user_uid'),
-  accountType: text('account_type').notNull(), // 'dealer' | 'retailer'
+  accountType: text('account_type').notNull(), // 'dealer' | 'retailer' | 'school' | 'college'
   businessName: text('business_name').notNull(),
   ownerName: text('owner_name').notNull(),
   mobile: text('mobile').notNull(),
@@ -92,7 +92,7 @@ export const products = pgTable('products', {
   sku: text('sku').notNull().unique(),
   name: text('name').notNull(),
   subtitle: text('subtitle').notNull().default(''),
-  category: text('category').notNull(), // 'Footwear' | 'Cycles' | 'Accessories' | 'Spare Parts'
+  category: text('category').notNull(), // 'Footwear' | 'Cycles' | 'Accessories' | 'Spare Parts' | 'Bags' | 'Bag'
   subCategory: text('sub_category').notNull().default(''),
   brand: text('brand').notNull().default('B-Mart'),
   hsnCode: text('hsn_code').notNull().default('640299'),
@@ -138,7 +138,7 @@ export const orders = pgTable('orders', {
   userId: integer('user_id')
     .references(() => users.id)
     .notNull(),
-  buyerRole: text('buyer_role').notNull(), // 'dealer' | 'retailer'
+  buyerRole: text('buyer_role').notNull(), // 'dealer' | 'retailer' | 'school' | 'college'
   buyerBusinessName: text('buyer_business_name').notNull(),
   buyerGstin: text('buyer_gstin').notNull().default(''),
   billingType: text('billing_type').notNull().default('GST'), // 'GST' | 'NON_GST'

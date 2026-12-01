@@ -1,8 +1,9 @@
 import * as dotenv from 'dotenv';
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db, pool } from './index.ts';
-import { platformSettings, products, productVariants } from './schema.ts';
-import { provisionSuperuser } from './auth.ts';
+import { platformSettings, products, productVariants, users } from './schema.ts';
+import { hashPassword, provisionSuperuser } from './auth.ts';
 
 dotenv.config();
 
@@ -25,6 +26,16 @@ async function seed() {
       variants: [
         { variantSku: 'BWM-CYCLE-001-ORANGE', variantType: 'Colour', sizeLabel: '26T', colorName: 'Desert Orange', colorHex: '#d98556', stock: 18 },
         { variantSku: 'BWM-CYCLE-001-GREEN', variantType: 'Colour', sizeLabel: '26T', colorName: 'Forest Green', colorHex: '#526b46', stock: 18 },
+      ],
+    },
+    {
+      sku: 'BWM-BAG-001', name: 'Campus Daypack', subtitle: 'Durable school/college backpack with multiple compartments.',
+      category: 'Bags', subCategory: 'Backpacks', brand: 'B-Mart', hsnCode: '420292', gstRate: 12,
+      wholesalePrice: 499, mrp: 899, minOrderQty: 10, unit: 'Pcs', visualType: 'bag_daypack', primaryColor: '#1d4ed8',
+      tag: 'New Arrival', specsJson: '{"capacity":"25L","material":"Polyester","compartments":"3"}',
+      variants: [
+        { variantSku: 'BWM-BAG-001-BLUE', variantType: 'Colour', sizeLabel: '25L', colorName: 'Royal Blue', colorHex: '#1d4ed8', stock: 40 },
+        { variantSku: 'BWM-BAG-001-BLACK', variantType: 'Colour', sizeLabel: '25L', colorName: 'Matte Black', colorHex: '#111827', stock: 40 },
       ],
     },
   ];
@@ -50,6 +61,29 @@ async function seed() {
     }
   }
 
+  const sampleUsers = [
+    { email: 'school@bmart.partner', name: 'Green Valley School', role: 'school', businessName: 'Green Valley School', businessType: 'Bags' },
+    { email: 'college@bmart.partner', name: 'City College Stores', role: 'college', businessName: 'City College Stores', businessType: 'Bags' },
+  ];
+  for (const su of sampleUsers) {
+    const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, su.email)).limit(1);
+    if (!existing) {
+      await db.insert(users).values({
+        uid: randomUUID(),
+        email: su.email,
+        passwordHash: hashPassword('Partner@123'),
+        name: su.name,
+        role: su.role,
+        approvalStatus: 'approved',
+        isActive: true,
+        businessName: su.businessName,
+        businessType: su.businessType,
+        mobile: '+91 98765 43210',
+        city: 'Coimbatore',
+      });
+    }
+  }
+
   const [settings] = await db.select({ id: platformSettings.id }).from(platformSettings).limit(1);
   if (!settings) await db.insert(platformSettings).values({});
   if (process.env.SUPERUSER_PASSWORD) {
@@ -58,7 +92,7 @@ async function seed() {
   } else {
     console.log('SUPERUSER_PASSWORD is not set; admin login has not been provisioned.');
   }
-  console.log('Seeded the B-Mart footwear and cycle products.');
+  console.log('Seeded the B-Mart footwear, cycle, and bag products plus school/college users.');
 }
 
 seed().catch((error) => {

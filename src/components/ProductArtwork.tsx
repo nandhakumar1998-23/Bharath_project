@@ -51,6 +51,7 @@ export function ProductArtwork({
   const isHelmet = visualType === 'accessory_helmet';
   const isTyre = visualType === 'spare_tyre';
   const isSandal = visualType === 'shoe_sandal';
+  const isBag = visualType.startsWith('bag_');
 
   if (isCycle) {
     const isKids = visualType === 'cycle_kids';
@@ -211,6 +212,18 @@ export function ProductArtwork({
         <path d="M82 142C82 104 114 96 126 142" stroke={colorHex} strokeWidth="16" strokeLinecap="round" />
         <path d="M168 144C174 110 208 112 220 144" stroke={colorHex} strokeWidth="16" strokeLinecap="round" />
         <path d="M92 114H194" stroke="#f97316" strokeWidth="8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (isBag) {
+    return (
+      <svg viewBox="0 0 320 220" fill="none" className={className} role="img" aria-label="Wholesale bag model illustration">
+        <ellipse cx="160" cy="190" rx="96" ry="10" fill="#0f172a" fillOpacity="0.1" />
+        <rect x="92" y="86" width="136" height="92" rx="18" fill={colorHex} />
+        <path d="M118 86C118 62 136 50 160 50C184 50 202 62 202 86" stroke="#1e293b" strokeWidth="8" strokeLinecap="round" />
+        <rect x="120" y="110" width="80" height="44" rx="10" fill="#ffffff" fillOpacity="0.25" />
+        <circle cx="160" cy="132" r="6" fill="#1e293b" />
       </svg>
     );
   }

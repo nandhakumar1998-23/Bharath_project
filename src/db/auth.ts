@@ -59,7 +59,7 @@ export async function authenticateUser(emailInput: string, password: string) {
 }
 
 export async function registerPartnerAccount(input: {
-  accountType: 'dealer' | 'retailer';
+  accountType: 'dealer' | 'retailer' | 'school' | 'college';
   businessName: string;
   ownerName: string;
   mobile: string;
@@ -82,7 +82,7 @@ export async function registerPartnerAccount(input: {
   if (isSuperuserEmail(email)) {
     throw new Error('This email belongs to the B-Mart superuser. Sign in to the admin account or use a different email for partner registration.');
   }
-  if (!['dealer', 'retailer'].includes(input.accountType)) throw new Error('Choose a valid partner account type.');
+  if (!['dealer', 'retailer', 'school', 'college'].includes(input.accountType)) throw new Error('Choose a valid partner account type.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid business email address.');
   if (input.password.length < 8 || input.password.length > 128) throw new Error('Password must be between 8 and 128 characters.');
   if (!input.businessName.trim() || !input.ownerName.trim() || !input.mobile.trim()) {
