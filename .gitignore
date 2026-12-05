@@ -8,3 +8,9 @@ coverage/
 !.env.example
 .npm-cache/
 .bmart-node-shim.cjs
+
+.env
+.env.*
+!.env.example
+token.txt
+schooltoken.txt
