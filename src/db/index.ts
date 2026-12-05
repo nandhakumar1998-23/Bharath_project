@@ -1,6 +1,6 @@
 import * as dotenv from 'dotenv';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import { Pool, type PoolConfig } from 'pg';
 import * as schema from './schema.ts';
 
 dotenv.config();
@@ -9,20 +9,62 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
+// Pooled connection strings first. DATABASE_URL is the documented variable;
+// POSTGRES_PRISMA_URL / POSTGRES_URL are set automatically by the Vercel
+// Neon integration, so deployments using that integration keep working.
+export function getConnectionString(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || undefined;
+}
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(getConnectionString() || process.env.SQL_HOST);
+}
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
+
+function sslForRemote({ sslmode }: { sslmode: string | null }): PoolConfig['ssl'] {
+  if (sslmode === 'disable') return false;
+  if (sslmode === 'verify-full' || sslmode === 'verify-ca') return { rejectUnauthorized: true };
+  // 'require'/'prefer' keep the historical pg semantics; an explicit remote
+  // host without sslmode defaults to strict verification (Neon certificates
+  // are publicly trusted).
+  if (sslmode === 'require' || sslmode === 'prefer') return { rejectUnauthorized: false };
+  return { rejectUnauthorized: true };
+}
+
+function sslForConnectionString(connectionString: string): PoolConfig['ssl'] {
+  try {
+    const url = new URL(connectionString);
+    if (LOCAL_HOSTS.has(url.hostname) || url.hostname.startsWith('/')) return false;
+    return sslForRemote({ sslmode: url.searchParams.get('sslmode') });
+  } catch {
+    return undefined;
+  }
+}
+
+function sslForHost(host: string | undefined): PoolConfig['ssl'] {
+  if (!host || LOCAL_HOSTS.has(host) || host.startsWith('/')) return false;
+  return sslForRemote({ sslmode: null });
+}
+
 export const createPool = () => {
   if (!global._postgresPool) {
-    const connectionString = process.env.DATABASE_URL;
+    const connectionString = getConnectionString();
     global._postgresPool = new Pool({
       ...(connectionString
-        ? { connectionString }
+        ? { connectionString, ssl: sslForConnectionString(connectionString) }
         : {
             host: process.env.SQL_HOST,
             user: process.env.SQL_USER,
             password: process.env.SQL_PASSWORD,
             database: process.env.SQL_DB_NAME,
+            ssl: sslForHost(process.env.SQL_HOST),
           }),
-      max: 10,
-      connectionTimeoutMillis: 15000,
+      // Serverless instances are short-lived and numerous; keep the per-instance
+      // pool small so many concurrent functions cannot exhaust Neon connections.
+      max: process.env.VERCEL ? 5 : 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 15_000,
     });
 
     global._postgresPool.on('error', (err) => {
