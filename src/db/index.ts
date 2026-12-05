@@ -20,6 +20,36 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(getConnectionString() || process.env.SQL_HOST);
 }
 
+/** First 7 chars of the hostname + region suffix only — never credentials. */
+export function getDatabaseHostMasked(): string | null {
+  const connectionString = getConnectionString();
+  let host: string | undefined;
+  if (connectionString) {
+    try { host = new URL(connectionString).hostname; } catch { return null; }
+  } else {
+    host = process.env.SQL_HOST;
+  }
+  if (!host) return null;
+  if (LOCAL_HOSTS.has(host) || host.startsWith('/')) return 'local';
+  const labels = host.split('.');
+  return `${labels[0].slice(0, 7)}…${labels.slice(-4).join('.')}`;
+}
+
+export function isSslEnabled(): boolean {
+  const connectionString = getConnectionString();
+  if (connectionString) {
+    try {
+      const url = new URL(connectionString);
+      if (url.searchParams.get('sslmode') === 'disable') return false;
+      return !LOCAL_HOSTS.has(url.hostname) && !url.hostname.startsWith('/');
+    } catch {
+      return false;
+    }
+  }
+  const host = process.env.SQL_HOST;
+  return Boolean(host && !LOCAL_HOSTS.has(host) && !host.startsWith('/'));
+}
+
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 
 function sslForRemote({ sslmode }: { sslmode: string | null }): PoolConfig['ssl'] {

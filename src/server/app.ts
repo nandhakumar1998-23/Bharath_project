@@ -26,7 +26,7 @@ import {
   updateStoreCardShipment,
 } from '../db/repository.ts';
 import { createManagedUser, softDeleteManagedUsers, updateManagedUser, updateUserProfile } from '../db/users.ts';
-import { isDatabaseConfigured, pool } from '../db/index.ts';
+import { getDatabaseHostMasked, isDatabaseConfigured, isSslEnabled, pool } from '../db/index.ts';
 import { AuthRequest, requireAdmin, requireAuth } from '../middleware/auth.ts';
 import {
   authenticateUser,
@@ -66,11 +66,37 @@ app.use(express.json({ limit: '2mb' }));
     next();
   });
 
+const REQUIRED_TABLES = ['products', 'product_variants', 'platform_settings', 'users', 'auth_sessions'];
+
 app.get('/api/health', async (_req, res) => {
   const databaseConfigured = isDatabaseConfigured();
   try {
-    await pool.query('SELECT 1');
-    res.json({ ok: true, status: 'ok', database: 'connected', databaseConfigured, timestamp: new Date().toISOString() });
+    // Read-only identity check: connected database name (current_database())
+    // plus which required application tables exist. Hostname is reported
+    // masked from the active pool configuration — credentials are never
+    // included. (inet_server_addr() on Neon pooled connections returns the
+    // pooler address, not the project hostname, so the config host is the
+    // comparable identifier.)
+    const [dbResult, tablesResult] = await Promise.all([
+      pool.query('SELECT current_database() AS name'),
+      pool.query(
+        `SELECT table_name FROM information_schema.tables
+          WHERE table_schema = 'public' AND table_name = ANY($1)`,
+        [REQUIRED_TABLES]
+      ),
+    ]);
+    const present = new Set(tablesResult.rows.map((row: any) => row.table_name));
+    res.json({
+      ok: true,
+      status: 'ok',
+      database: 'connected',
+      databaseConfigured,
+      databaseName: dbResult.rows[0]?.name ?? null,
+      databaseHostMasked: getDatabaseHostMasked(),
+      sslEnabled: isSslEnabled(),
+      requiredTables: Object.fromEntries(REQUIRED_TABLES.map((table) => [table, present.has(table)])),
+      timestamp: new Date().toISOString(),
+    });
   } catch {
     res.status(503).json({ ok: false, status: 'error', database: 'disconnected', databaseConfigured, error: 'PostgreSQL is not configured or reachable.' });
   }
