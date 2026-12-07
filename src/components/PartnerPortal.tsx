@@ -360,7 +360,7 @@ export function PartnerPortal({
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-8 px-6 py-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
           {/* Zone 1: Brand Wordmark */}
           <button
             onClick={() => setSection('catalogue')}
@@ -433,7 +433,7 @@ export function PartnerPortal({
 
       {/* Workspace Context Toolbar (Below Header: Role Switcher, 6 Languages, Price List CSV, Sign Out) */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold text-slate-900">
               {isDealer ? t(lang, 'dealerPortal') : t(lang, 'retailerPortal')}
@@ -530,13 +530,13 @@ export function PartnerPortal({
       </div>
 
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-40 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-40 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8">
         {/* VIEW 1: DEALER / RETAILER DASHBOARD & WHOLESALE CATALOGUE (Screens 5 & 6) */}
         {section === 'catalogue' && (
           <div className="space-y-8">
@@ -1555,8 +1555,8 @@ export function PartnerPortal({
                 </button>
               </div>
             ) : (
-              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-                <table className="w-full text-left border-collapse text-xs">
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
                       <th className="py-3.5 px-5">Product Model</th>

@@ -22,7 +22,7 @@ export function InvoiceModal({ order, settings, onClose }: InvoiceModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
       <div className="bg-white border border-slate-200 rounded-xl max-w-4xl w-full shadow-xl overflow-hidden my-8">
         {/* Modal Toolbar */}
-        <div className="no-print flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 bg-slate-50 border-b border-slate-200">
           <div>
             <h3 className="font-display font-bold text-slate-900 text-base">
               {isGst ? 'GST Tax Invoice (B2B Wholesale)' : 'Wholesale Bill of Supply (Unregistered)'}
@@ -50,7 +50,7 @@ export function InvoiceModal({ order, settings, onClose }: InvoiceModalProps) {
         </div>
 
         {/* Printable Invoice Body */}
-        <div className="p-8 space-y-6 text-sm text-slate-800">
+        <div className="p-4 sm:p-8 space-y-6 text-sm text-slate-800">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-200">
             <div className="space-y-1.5">

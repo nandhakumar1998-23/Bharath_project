@@ -130,8 +130,10 @@ app.post('/api/auth/login', async (req, res) => {
       },
     });
   } catch (error: any) {
+    // Never leak raw database/driver errors (e.g. Drizzle "Failed query: ...")
+    // to the client — log server-side and return a generic message.
     console.error('Login failed:', error);
-    res.status(500).json({ error: error.message || 'Unable to sign in.' });
+    res.status(500).json({ error: 'Unable to sign in right now. Please try again in a moment.' });
   }
 });
 
@@ -140,7 +142,14 @@ app.post('/api/auth/register', async (req, res) => {
     const result = await registerPartnerAccount(req.body);
     res.status(201).json(result);
   } catch (error: any) {
-    res.status(400).json({ error: error.message || 'Unable to create partner account.' });
+    const message = String(error?.message || '');
+    const isDatabaseError = message.startsWith('Failed query') || /getaddrinfo|ENOTFOUND|ECONNREFUSED|connection.*terminated/i.test(message);
+    if (isDatabaseError) console.error('Registration failed (database):', error);
+    res.status(isDatabaseError ? 500 : 400).json({
+      error: isDatabaseError
+        ? 'Unable to create partner account right now. Please try again later.'
+        : (message || 'Unable to create partner account.'),
+    });
   }
 });
 

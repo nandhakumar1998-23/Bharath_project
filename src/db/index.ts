@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import './dns-fallback.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolConfig } from 'pg';
 import * as schema from './schema.ts';

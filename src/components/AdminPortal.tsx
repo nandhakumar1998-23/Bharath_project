@@ -409,7 +409,7 @@ export function AdminPortal({
       {/* Main Content Viewport */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar Contract for SaaS Workspace: Breadcrumb Left, Portal Switcher & Primary Action Right */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <span className="font-semibold text-slate-900">B-Mart Superuser</span>
             <span>/</span>
@@ -489,13 +489,13 @@ export function AdminPortal({
         </div>
 
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2">
+          <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0" />
             <span>{toast}</span>
           </div>
         )}
 
-        <main className="flex-1 p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
           {/* 1. COMPANY ADMIN DASHBOARD OVERVIEW (Screen 10) */}
           {activeNav === 'dashboard' && (
             <div className="space-y-8">
@@ -740,8 +740,8 @@ export function AdminPortal({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
                         <th className="py-3 px-4">Application</th>
@@ -1717,7 +1717,7 @@ export function AdminPortal({
                 </table></div>
                 <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-600"><span>Showing {filteredUsers.length ? (userPage - 1) * userPageSize + 1 : 0}–{Math.min(userPage * userPageSize, filteredUsers.length)} of {filteredUsers.length}</span><div className="flex gap-2"><button disabled={userPage <= 1} onClick={() => setUserPage(userPage - 1)} className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40">Previous</button><span className="px-2 py-1.5">Page {userPage} / {totalUserPages}</span><button disabled={userPage >= totalUserPages} onClick={() => setUserPage(userPage + 1)} className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40">Next</button></div></div>
               </section>
-              {userDraft && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><form onSubmit={async (e) => { e.preventDefault(); setUserSaving(true); try { if (userDraft.mode === 'add') await onCreateUser(userDraft); else await onUpdateUser(userDraft.id, userDraft); setUserDraft(null); notify(userDraft.mode === 'add' ? 'User created.' : 'User updated.'); } finally { setUserSaving(false); } }} className="w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl"><h2 className="text-lg font-bold text-slate-900">{userDraft.mode === 'add' ? 'Add user' : 'Edit user'}</h2><div className="grid gap-3 sm:grid-cols-2">{[['name','Owner name'],['businessName','Business name'],['mobile','Mobile'],['city','City']].map(([key,label]) => <label key={key} className="space-y-1 text-xs font-medium text-slate-600">{label}<input required={key === 'name'} value={userDraft[key] || ''} onChange={(e) => setUserDraft({ ...userDraft, [key]: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>)}{userDraft.mode === 'add' && <><label className="space-y-1 text-xs font-medium text-slate-600">Email<input type="email" required value={userDraft.email} onChange={(e) => setUserDraft({ ...userDraft, email: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><label className="space-y-1 text-xs font-medium text-slate-600">Temporary password<input type="password" minLength={8} required value={userDraft.password} onChange={(e) => setUserDraft({ ...userDraft, password: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label></>}<label className="space-y-1 text-xs font-medium text-slate-600">Role<select value={userDraft.role} onChange={(e) => setUserDraft({ ...userDraft, role: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="dealer">Dealer</option><option value="retailer">Retailer</option><option value="school">School</option><option value="college">College</option></select></label>{userDraft.mode === 'edit' && <><label className="space-y-1 text-xs font-medium text-slate-600">Approval status<select value={userDraft.approvalStatus} onChange={(e) => setUserDraft({ ...userDraft, approvalStatus: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label><label className="flex items-center gap-2 pt-5 text-xs text-slate-700"><input type="checkbox" checked={userDraft.isActive} onChange={(e) => setUserDraft({ ...userDraft, isActive: e.target.checked })} />Account active</label></>}</div><div className="flex justify-end gap-2"><button type="button" onClick={() => setUserDraft(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button disabled={userSaving} className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white">{userSaving ? 'Saving…' : userDraft.mode === 'add' ? 'Create user' : 'Save changes'}</button></div></form></div>}
+              {userDraft && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 overflow-y-auto"><form onSubmit={async (e) => { e.preventDefault(); setUserSaving(true); try { if (userDraft.mode === 'add') await onCreateUser(userDraft); else await onUpdateUser(userDraft.id, userDraft); setUserDraft(null); notify(userDraft.mode === 'add' ? 'User created.' : 'User updated.'); } finally { setUserSaving(false); } }} className="w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-4 rounded-2xl bg-white p-5 sm:p-6 shadow-xl"><h2 className="text-lg font-bold text-slate-900">{userDraft.mode === 'add' ? 'Add user' : 'Edit user'}</h2><div className="grid gap-3 sm:grid-cols-2">{[['name','Owner name'],['businessName','Business name'],['mobile','Mobile'],['city','City']].map(([key,label]) => <label key={key} className="space-y-1 text-xs font-medium text-slate-600">{label}<input required={key === 'name'} value={userDraft[key] || ''} onChange={(e) => setUserDraft({ ...userDraft, [key]: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>)}{userDraft.mode === 'add' && <><label className="space-y-1 text-xs font-medium text-slate-600">Email<input type="email" required value={userDraft.email} onChange={(e) => setUserDraft({ ...userDraft, email: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label><label className="space-y-1 text-xs font-medium text-slate-600">Temporary password<input type="password" minLength={8} required value={userDraft.password} onChange={(e) => setUserDraft({ ...userDraft, password: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label></>}<label className="space-y-1 text-xs font-medium text-slate-600">Role<select value={userDraft.role} onChange={(e) => setUserDraft({ ...userDraft, role: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="dealer">Dealer</option><option value="retailer">Retailer</option><option value="school">School</option><option value="college">College</option></select></label>{userDraft.mode === 'edit' && <><label className="space-y-1 text-xs font-medium text-slate-600">Approval status<select value={userDraft.approvalStatus} onChange={(e) => setUserDraft({ ...userDraft, approvalStatus: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label><label className="flex items-center gap-2 pt-5 text-xs text-slate-700"><input type="checkbox" checked={userDraft.isActive} onChange={(e) => setUserDraft({ ...userDraft, isActive: e.target.checked })} />Account active</label></>}</div><div className="flex justify-end gap-2"><button type="button" onClick={() => setUserDraft(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button disabled={userSaving} className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white">{userSaving ? 'Saving…' : userDraft.mode === 'add' ? 'Create user' : 'Save changes'}</button></div></form></div>}
             </div>
           )}
 
@@ -1883,8 +1883,8 @@ export function AdminPortal({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
                         <th className="py-3 px-4">Template Name</th>

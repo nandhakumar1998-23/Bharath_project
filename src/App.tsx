@@ -168,8 +168,8 @@ function BMartWorkspace() {
 
   if (isAdminRoute && workspace.currentUser.role !== 'admin') {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 text-center shadow-sm">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-violet-100 text-violet-700">B</div>
           <h1 className="text-xl font-bold text-slate-900">Super Admin access required</h1>
           <p className="mt-2 text-sm text-slate-500">Sign in with the configured B-Mart superuser account to open this dashboard.</p>
@@ -185,7 +185,7 @@ function BMartWorkspace() {
   return (
     <>
       {dataError && (
-        <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-xs text-amber-900 flex items-center justify-between">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
           <span>{dataError}</span>
           <button
             onClick={refreshWorkspace}
@@ -197,7 +197,7 @@ function BMartWorkspace() {
       )}
 
       {workspace.currentUser.approvalStatus !== 'approved' && activePortal !== 'admin' && (
-        <div className="border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-900">
+        <div className="border-b border-amber-200 bg-amber-50 px-4 sm:px-6 py-3 text-sm text-amber-900">
           {workspace.currentUser.approvalStatus === 'rejected'
             ? 'Your partner application was not approved. Contact B-Mart support for details.'
             : 'Your partner account is created and awaiting B-Mart approval. Ordering will be enabled after approval.'}

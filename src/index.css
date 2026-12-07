@@ -7,10 +7,39 @@
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-sans);
     color: #0f172a;
     background-color: #f8fafc;
+    /* No page-level horizontal scroll from decorative absolute elements.
+       `clip` (where supported) avoids creating a scroll container, so the
+       sticky headers keep working; `hidden` is the fallback. */
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* Media never wider than its container. */
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    height: auto;
+  }
+
+  /* Prevent grid/flex blowout from long unbreakable content (emails, SKUs). */
+  .grid > *,
+  .flex > * {
+    min-width: 0;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -19,6 +48,43 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Responsive: phones & small tablets (<= 767px) ---------- */
+@media (max-width: 767px) {
+  /* 16px form controls stop iOS Safari auto-zoom on focus. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Tables inside a horizontal scroller keep a readable minimum width and
+     scroll sideways instead of crushing every column. Tables with an
+     explicit min-w utility (e.g. min-w-[1250px]) keep their own width. */
+  .overflow-x-auto > table:not([class*="min-w-"]) {
+    min-width: 560px;
+  }
+
+  /* Long emails / SKUs / order numbers wrap instead of overflowing.
+     Tables get `anywhere` (dense codes); body text only breaks words
+     that are longer than the line itself. */
+  td,
+  th {
+    overflow-wrap: anywhere;
+  }
+
+  p,
+  li {
+    overflow-wrap: break-word;
+  }
+}
+
+/* ---------- Responsive: very small phones (<= 400px) ---------- */
+@media (max-width: 400px) {
+  h1 {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -31,5 +97,9 @@
   }
   body {
     background: #ffffff !important;
+    overflow-x: visible !important;
+  }
+  table {
+    min-width: 0 !important;
   }
 }

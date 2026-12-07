@@ -80,7 +80,7 @@ export function EntryAndRegistration({
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-8 px-6 py-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             onClick={() => setActiveTab('home')}
@@ -172,8 +172,8 @@ export function EntryAndRegistration({
 
         {/* Screens 3 & 4: Dealer Login & Retailer Login */}
         {(activeTab === 'dealer_login' || activeTab === 'retailer_login' || activeTab === 'school_login' || activeTab === 'college_login') && (
-          <section className="max-w-xl mx-auto px-6 py-12">
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 space-y-6">
+          <section className="max-w-xl mx-auto px-4 py-8 sm:px-6 sm:py-12">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6">
               <div className="space-y-2">
                 <p className="text-xs font-medium text-slate-500">
                   B-Mart Verified Partner Access · {activeTab === 'dealer_login' ? 'Wholesale Distributor' : activeTab === 'retailer_login' ? 'Retail Store' : activeTab === 'school_login' ? 'School' : 'College'}
@@ -240,8 +240,8 @@ export function EntryAndRegistration({
 
         {/* Screen 11: 4-Step Dealer / Retailer Registration Flow */}
         {activeTab === 'register' && (
-          <section className="max-w-3xl mx-auto px-6 py-12">
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 space-y-6">
+          <section className="max-w-3xl mx-auto px-4 py-8 sm:px-6 sm:py-12">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
                 <div>
                   <p className="text-xs text-slate-500">Company Review &amp; Onboarding</p>
@@ -308,7 +308,7 @@ export function EntryAndRegistration({
                         <label className="block text-xs font-semibold text-slate-700 mb-2">
                           Select Partner Account Type
                         </label>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <button
                             type="button"
                             onClick={() => setRegForm({ ...regForm, accountType: 'dealer' })}
@@ -471,7 +471,7 @@ export function EntryAndRegistration({
                         />
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1">City *</label>
                           <input
