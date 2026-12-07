@@ -6,7 +6,7 @@ import { hashPassword } from './auth.ts';
 
 export async function createManagedUser(input: any) {
   const email = String(input.email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
+  if (!/^[^\s@]+@[^\s@]+\.com$/i.test(email)) throw new Error('Enter a valid email address ending in .com.');
   if (!['dealer', 'retailer', 'school', 'college'].includes(input.role)) throw new Error('Choose dealer, retailer, school, or college.');
   if (String(input.password || '').length < 8) throw new Error('Temporary password must be at least 8 characters.');
   const [created] = await db.insert(users).values({

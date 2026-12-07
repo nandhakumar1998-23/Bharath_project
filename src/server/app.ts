@@ -110,6 +110,10 @@ app.post('/api/auth/login', async (req, res) => {
       res.status(400).json({ error: 'Email and password are required.' });
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.com$/i.test(email.trim())) {
+      res.status(400).json({ error: 'Login email must end with .com.' });
+      return;
+    }
     const result = await authenticateUser(email, password);
     if (!result) {
       res.status(401).json({ error: 'Email or password is incorrect.' });
@@ -177,7 +181,7 @@ app.post('/api/public/registrations', async (req, res) => {
 app.get('/api/bootstrap', requireAuth, async (req: AuthRequest, res) => {
   try {
     const uid = req.user!.uid;
-    const email = req.user!.email || `${uid}@bmart.partner`;
+    const email = req.user!.email || `${uid}@bmart.partner.com`;
     const name = req.user!.name;
     const payload = await getWorkspaceBootstrap(uid, email, name);
     res.json(payload);
@@ -315,7 +319,7 @@ app.post('/api/stock/adjust', requireAdmin, async (req: AuthRequest, res) => {
 app.post('/api/orders', requireAuth, async (req: AuthRequest, res) => {
   try {
     const uid = req.user!.uid;
-    const email = req.user!.email || `${uid}@bmart.partner`;
+    const email = req.user!.email || `${uid}@bmart.partner.com`;
     const created = await placeWholesaleOrder(uid, email, req.body);
     res.status(201).json(created);
   } catch (error: any) {
@@ -414,7 +418,7 @@ app.post('/api/cards/:id/adjustments', requireAdmin, async (req: AuthRequest, re
 app.post('/api/returns', requireAuth, async (req: AuthRequest, res) => {
   try {
     const uid = req.user!.uid;
-    const email = req.user!.email || `${uid}@bmart.partner`;
+    const email = req.user!.email || `${uid}@bmart.partner.com`;
     const created = await createDamagedReturnRequest(uid, email, req.body);
     res.status(201).json(created);
   } catch (error: any) {

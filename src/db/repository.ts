@@ -176,6 +176,9 @@ export async function submitRegistration(
   }
 ) {
   try {
+    if (!/^[^\s@]+@[^\s@]+\.com$/i.test(String(input.email || '').trim())) {
+      throw new Error('Enter a valid business email address ending in .com.');
+    }
     const appCode = `REG-2026-${Math.floor(100 + Math.random() * 900)}`;
     const inserted = await db
       .insert(registrationRequests)

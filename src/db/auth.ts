@@ -83,7 +83,7 @@ export async function registerPartnerAccount(input: {
     throw new Error('This email belongs to the B-Mart superuser. Sign in to the admin account or use a different email for partner registration.');
   }
   if (!['dealer', 'retailer', 'school', 'college'].includes(input.accountType)) throw new Error('Choose a valid partner account type.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid business email address.');
+  if (!/^[^\s@]+@[^\s@]+\.com$/i.test(email)) throw new Error('Enter a valid business email address ending in .com.');
   if (input.password.length < 8 || input.password.length > 128) throw new Error('Password must be between 8 and 128 characters.');
   if (!input.businessName.trim() || !input.ownerName.trim() || !input.mobile.trim()) {
     throw new Error('Business name, owner name, and mobile are required.');

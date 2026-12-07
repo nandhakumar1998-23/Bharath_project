@@ -208,7 +208,7 @@ export function EntryAndRegistration({
                 finally { setLoginSubmitting(false); }
               }}>
                 <label className="block text-xs font-semibold text-slate-700">Email address
-                  <input required type="email" autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="mt-1 w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" placeholder="partner@store.in" />
+                  <input required type="email" autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="mt-1 w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" pattern="[^@\s]+@[^@\s]+\.[cC][oO][mM]$" title="Email must end with .com" placeholder="partner@store.com" />
                 </label>
                 <label className="block text-xs font-semibold text-slate-700">Password
                   <input required type="password" autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className="mt-1 w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" placeholder="Your password" />
@@ -384,7 +384,8 @@ export function EntryAndRegistration({
                             type="email"
                             value={regForm.email}
                             onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                            placeholder="partner@store.in"
+                            pattern="[^@\s]+@[^@\s]+\.[cC][oO][mM]$" title="Email must end with .com"
+                            placeholder="partner@store.com"
                             className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
                           />
                         </div>
@@ -396,6 +397,10 @@ export function EntryAndRegistration({
                           onClick={() => {
                             if (!regForm.businessName || !regForm.email || !regForm.password || !regForm.confirmPassword) {
                               setRegError('Please enter Business Name, Email, and both password fields.');
+                              return;
+                            }
+                            if (!/^[^\s@]+@[^\s@]+\.com$/i.test(regForm.email.trim())) {
+                              setRegError('Email must end with .com (for example partner@store.com).');
                               return;
                             }
                             if (regForm.password !== regForm.confirmPassword) {

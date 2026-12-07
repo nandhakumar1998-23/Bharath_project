@@ -62,8 +62,8 @@ async function seed() {
   }
 
   const sampleUsers = [
-    { email: 'school@bmart.partner', name: 'Green Valley School', role: 'school', businessName: 'Green Valley School', businessType: 'Bags' },
-    { email: 'college@bmart.partner', name: 'City College Stores', role: 'college', businessName: 'City College Stores', businessType: 'Bags' },
+    { email: 'school@bmart.partner.com', name: 'Green Valley School', role: 'school', businessName: 'Green Valley School', businessType: 'Bags' },
+    { email: 'college@bmart.partner.com', name: 'City College Stores', role: 'college', businessName: 'City College Stores', businessType: 'Bags' },
   ];
   for (const su of sampleUsers) {
     const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, su.email)).limit(1);
