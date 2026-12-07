@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Bell,
@@ -9,6 +9,7 @@ import {
   Download,
   FileText,
   LayoutDashboard,
+  Menu,
   MessageSquare,
   PackagePlus,
   Plus,
@@ -16,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-react';
 import {
   LanguageCode,
@@ -121,6 +123,20 @@ export function AdminPortal({
   onOpenInvoice,
 }: AdminPortalProps) {
   const [activeNav, setActiveNav] = useState<AdminNavId>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Mobile side menu: Escape closes, body scroll locks while open.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
   const [toast, setToast] = useState<string | null>(null);
   const [cardEdits, setCardEdits] = useState<Record<number, { shipmentStatus: string; trackingNumber: string }>>({});
   const [cardAdjustments, setCardAdjustments] = useState<Record<number, { amount: string; remarks: string }>>({});
@@ -410,6 +426,17 @@ export function AdminPortal({
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar Contract for SaaS Workspace: Breadcrumb Left, Portal Switcher & Primary Action Right */}
         <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          {/* Mobile hamburger (opens side menu) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+            className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <span className="font-semibold text-slate-900">B-Mart Superuser</span>
             <span>/</span>
@@ -487,6 +514,70 @@ export function AdminPortal({
             </button>
           ))}
         </div>
+
+        {/* Mobile side menu (hamburger drawer) */}
+        <div
+          className={`fixed inset-0 z-40 bg-slate-900/50 lg:hidden transition-opacity duration-200 ${mobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-200 ease-out lg:hidden ${mobileMenuOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full'}`}
+          role="dialog"
+          aria-label="Mobile menu"
+          aria-hidden={!mobileMenuOpen}
+        >
+          <div className="border-b border-slate-200 px-5 py-4">
+            <div className="flex items-center justify-between">
+              <BMartLogoMark />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] font-semibold text-violet-700">Superuser Control Centre</p>
+          </div>
+
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => { setActiveNav(item.id); setMobileMenuOpen(false); }}
+                  className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${active ? 'bg-violet-700 font-semibold text-white' : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {typeof item.count === 'number' && item.count > 0 && (
+                    <span className={`font-mono tabular-nums text-[11px] ${active ? 'text-violet-200' : 'text-slate-400'}`}>
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="space-y-2 border-t border-slate-200 p-4 text-xs">
+            <p className="break-all text-slate-500">{currentUser.email}</p>
+            <button
+              type="button"
+              onClick={() => { setMobileMenuOpen(false); void onLogout(); }}
+              className="w-full rounded-lg px-3 py-2 text-left font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </aside>
 
         {toast && (
           <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2">

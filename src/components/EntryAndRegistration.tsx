@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
   FileCheck2,
+  Menu,
   ShieldCheck,
   Store,
   Truck,
+  X,
 } from 'lucide-react';
 import { PlatformSettings, PortalRole, Product } from '../types.ts';
 import { formatINR } from '../lib/i18n.ts';
@@ -30,6 +32,20 @@ export function EntryAndRegistration({
   const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
   const [activeTab, setActiveTab] = useState<'home' | 'dealer_login' | 'retailer_login' | 'school_login' | 'college_login' | 'register'>(() => isAdminRoute ? 'dealer_login' : 'home');
   const [portalMenuOpen, setPortalMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Mobile side menu: Escape closes, body scroll locks while open.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
 
   // 4-Step Registration Form (Screen 11)
   const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
@@ -81,10 +97,22 @@ export function EntryAndRegistration({
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Mobile hamburger (opens side menu) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          {/* Zone 1: Single-line Brand Wordmark (hidden on mobile — the
+              side-menu drawer already shows the logo) */}
           <button
             onClick={() => setActiveTab('home')}
-            className="text-left cursor-pointer shrink-0 whitespace-nowrap"
+            className="hidden md:block text-left cursor-pointer shrink-0 whitespace-nowrap"
           >
             <BMartLogoMark />
           </button>
@@ -159,6 +187,100 @@ export function EntryAndRegistration({
           </div>
         </div>
       </header>
+
+      {/* Mobile side menu (hamburger drawer) */}
+      <div
+        className={`fixed inset-0 z-40 bg-slate-900/50 md:hidden transition-opacity duration-200 ${mobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-200 ease-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full'}`}
+        role="dialog"
+        aria-label="Mobile menu"
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <button
+            type="button"
+            onClick={() => { setActiveTab('home'); setMobileMenuOpen(false); }}
+            aria-label="B-Mart home"
+            className="cursor-pointer"
+          >
+            <BMartLogoMark />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+          {!isAdminRoute && (
+            <>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('home'); setMobileMenuOpen(false); }}
+                className={`flex w-full items-center rounded-lg px-3 py-3 text-left text-sm cursor-pointer ${activeTab === 'home' ? 'bg-emerald-50 font-semibold text-emerald-900' : 'font-medium text-slate-700 hover:bg-slate-50'}`}
+              >
+                Wholesale Catalogue
+              </button>
+
+              <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Partner Login</p>
+              {([
+                ['dealer_login', 'Dealer Login'],
+                ['retailer_login', 'Retailer Login'],
+                ['school_login', 'School Login'],
+                ['college_login', 'College Login'],
+              ] as const).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => { setActiveTab(tab); setMobileMenuOpen(false); }}
+                  className={`flex w-full items-center rounded-lg px-3 py-3 text-left text-sm cursor-pointer ${activeTab === tab ? 'bg-emerald-50 font-semibold text-emerald-900' : 'font-medium text-slate-700 hover:bg-slate-50'}`}
+                >
+                  {label}
+                </button>
+              ))}
+
+              <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">New Partner</p>
+              <button
+                type="button"
+                onClick={() => { setSubmittedCode(null); setRegStep(1); setActiveTab('register'); setMobileMenuOpen(false); }}
+                className={`flex w-full items-center rounded-lg px-3 py-3 text-left text-sm cursor-pointer ${activeTab === 'register' ? 'bg-emerald-50 font-semibold text-emerald-900' : 'font-medium text-slate-700 hover:bg-slate-50'}`}
+              >
+                Partner Registration
+              </button>
+            </>
+          )}
+
+          {isAdminRoute && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('dealer_login'); setMobileMenuOpen(false); }}
+              className="flex w-full items-center rounded-lg bg-emerald-50 px-3 py-3 text-left text-sm font-semibold text-emerald-900 cursor-pointer"
+            >
+              Super Admin Sign In
+            </button>
+          )}
+        </nav>
+
+        {!isAdminRoute && (
+          <div className="border-t border-slate-200 p-4">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('dealer_login'); setMobileMenuOpen(false); }}
+              className="w-full rounded-lg bg-emerald-800 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-900 cursor-pointer"
+            >
+              Partner / Admin Sign In
+            </button>
+          </div>
+        )}
+      </aside>
 
       <main className="flex-1">
         {activeTab === 'home' && (

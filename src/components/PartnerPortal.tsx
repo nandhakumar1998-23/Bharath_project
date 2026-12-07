@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  Menu,
   Minus,
   Package,
   Plus,
@@ -12,6 +13,7 @@ import {
   ShoppingCart,
   Trash2,
   Truck,
+  X,
 } from 'lucide-react';
 import {
   CartItem,
@@ -75,6 +77,20 @@ export function PartnerPortal({
   onOpenInvoice,
 }: PartnerPortalProps) {
   const [section, setSection] = useState<'catalogue' | 'pdp' | 'cart' | 'orders' | 'stock' | 'returns' | 'card'>('catalogue');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Mobile side menu: Escape closes, body scroll locks while open.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -361,10 +377,22 @@ export function PartnerPortal({
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
-          {/* Zone 1: Brand Wordmark */}
+          {/* Mobile hamburger (opens side menu) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          {/* Zone 1: Brand Wordmark (hidden on mobile — the side-menu
+              drawer already shows the logo) */}
           <button
             onClick={() => setSection('catalogue')}
-            className="text-left cursor-pointer shrink-0 whitespace-nowrap"
+            className="hidden md:block text-left cursor-pointer shrink-0 whitespace-nowrap"
           >
             <BMartLogoMark />
           </button>
@@ -430,6 +458,102 @@ export function PartnerPortal({
           </div>
         </div>
       </header>
+
+      {/* Mobile side menu (hamburger drawer) */}
+      <div
+        className={`fixed inset-0 z-40 bg-slate-900/50 md:hidden transition-opacity duration-200 ${mobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl transition-transform duration-200 ease-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full'}`}
+        role="dialog"
+        aria-label="Mobile menu"
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <button
+            type="button"
+            onClick={() => { setSection('catalogue'); setMobileMenuOpen(false); }}
+            aria-label="B-Mart catalogue"
+            className="cursor-pointer"
+          >
+            <BMartLogoMark />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="border-b border-slate-100 px-5 py-3">
+          <p className="text-sm font-semibold text-slate-900">{currentUser.businessName || currentUser.name}</p>
+          <p className="mt-0.5 break-all text-xs text-slate-500">{currentUser.email}</p>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+          {([
+            { id: 'catalogue', label: t(lang, 'catalogue') },
+            { id: 'orders', label: `${t(lang, 'myOrders')} (${visibleOrders.length})` },
+            { id: 'stock', label: t(lang, 'myStock') },
+            { id: 'returns', label: t(lang, 'returns') },
+            { id: 'card', label: 'B-Mart Card' },
+          ] as const).map((item) => {
+            const active = section === item.id || (item.id === 'catalogue' && section === 'pdp');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { setSection(item.id); setMobileMenuOpen(false); }}
+                className={`flex w-full items-center rounded-lg px-3 py-3 text-left text-sm cursor-pointer ${active ? (isDealer ? 'bg-emerald-50 font-semibold text-emerald-900' : 'bg-orange-50 font-semibold text-orange-800') : 'font-medium text-slate-700 hover:bg-slate-50'}`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => { setConfirmedOrder(null); setSection('cart'); setMobileMenuOpen(false); }}
+            className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm cursor-pointer ${section === 'cart' ? (isDealer ? 'bg-emerald-50 font-semibold text-emerald-900' : 'bg-orange-50 font-semibold text-orange-800') : 'font-medium text-slate-700 hover:bg-slate-50'}`}
+          >
+            <ShoppingCart className="h-4 w-4 shrink-0" />
+            Wholesale Cart ({cartTotals.totalUnits})
+          </button>
+
+          <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Switch Portal</p>
+          <div className="flex flex-wrap gap-2 px-1">
+            {([
+              ['dealer', 'Dealer'],
+              ['retailer', 'Retailer'],
+              ['admin', 'Company Admin'],
+            ] as const).map(([role, label]) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => { onSwitchPortal(role); setMobileMenuOpen(false); }}
+                className={`rounded-lg px-3 py-2 text-xs font-medium cursor-pointer ${portalRole === role ? 'bg-slate-900 font-semibold text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        <div className="border-t border-slate-200 p-4">
+          <button
+            type="button"
+            onClick={() => { setMobileMenuOpen(false); void onLogout(); }}
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </aside>
 
       {/* Workspace Context Toolbar (Below Header: Role Switcher, 6 Languages, Price List CSV, Sign Out) */}
       <div className="bg-white border-b border-slate-200">
